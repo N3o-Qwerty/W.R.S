@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' https://cdnjs.cloudflare.com; font-src 'self' https://cdnjs.cloudflare.com; img-src 'self' data:; connect-src 'self' https://formspree.io https://hacker-news.firebaseio.com; frame-src https://challenges.cloudflare.com; form-action 'self' https://formspree.io; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Sample Report: Acme Municipality | White Rabbit Security</title>
+    <meta name="description" content="Anonymized sample internal penetration test report for a fictional client (Acme Municipality).">
+    <meta name="theme-color" content="#060b13">
+    <link rel="canonical" href="https://whiterabbitsecurity.app/example-reports/acme-municipality/">
+    <link rel="icon" href="/img/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="icon" href="/img/favicon-192.png" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta property="og:site_name" content="White Rabbit Security">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:title" content="Sample Report: Acme Municipality | White Rabbit Security">
+    <meta property="og:description" content="Anonymized sample internal penetration test report for a fictional client (Acme Municipality).">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://whiterabbitsecurity.app/example-reports/acme-municipality/">
+    <meta property="og:image" content="https://whiterabbitsecurity.app/wrs.jpg">
+    <meta property="og:image:alt" content="White Rabbit Security crest">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Sample Report: Acme Municipality | White Rabbit Security">
+    <meta name="twitter:description" content="Anonymized sample internal penetration test report for a fictional client (Acme Municipality).">
+    <meta name="twitter:image" content="https://whiterabbitsecurity.app/wrs.jpg">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/reports.css">
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <nav>
+        <a href="/" class="nav-logo">
+            <img src="/img/logo-mark.png" alt="White Rabbit Security" width="40" height="40">
+        </a>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/services/" class="active">Services</a>
+            <a href="/about/">About</a>
+            <a href="/news/">News</a>
+            <a href="/contact/">Contact</a>
+            <a href="/learn/">Learn</a>
+        </div>
+    </nav>
+
+    <main id="main" tabindex="-1">
+        <header class="hero">
+            <h1>Sample Report: <span class="highlight stack">Acme Municipality</span></h1>
+            <p>Internal Network &amp; Active Directory Penetration Test</p>
+        </header>
+
+        <section class="services report-body">
+            <div class="report-disclaimer" role="note"><p><strong>Sample report &mdash; anonymized demonstration data.</strong> This report was produced against an authorized training lab, not a client engagement. The organization name is fictional, and all IP addresses, hostnames, domain names, usernames, passwords, hashes, and lab flags have been removed. Structure, methodology, finding titles, CVSS ratings, impact, and remediation are preserved to show what a WRS report contains.</p></div>
+
+            <div class="service-card prose-card">
+                <h2 class="report-h2">Engagement <span class="highlight">Overview</span></h2>
+                <dl class="report-meta">
+                    <dt>Client</dt><dd>Acme Municipality (fictional)</dd>
+                    <dt>Assessment type</dt><dd>Internal Network Penetration Test</dd>
+                    <dt>Scope</dt><dd>One municipal Active Directory domain and its Domain Controller (identifiers withheld).</dd>
+                    <dt>Starting position</dt><dd>Internal network access over VPN, no credentials</dd>
+                    <dt>Outcome</dt><dd>SYSTEM on the Domain Controller (full domain compromise)</dd>
+                    <dt>Prepared by</dt><dd>White Rabbit Security</dd>
+                </dl>
+            </div>
+
+            <div class="service-card prose-card">
+                <h2 class="report-h2">Executive <span class="highlight">Summary</span></h2>
+                <p>White Rabbit Security performed an internal penetration test of Acme Municipality&rsquo;s Active Directory environment starting from network-level access with no credentials. Service account credentials observed on the network, weak and reused passwords, and over-permissioned delegation rights were chained to code execution on the Domain Controller and escalation to SYSTEM. <strong>The assessment demonstrated full domain compromise.</strong></p>
+                <div class="sev-summary">
+                    <div class="sev-tile sev-critical"><span class="sev-count">1</span><span class="sev-label">Critical</span></div>
+                    <div class="sev-tile sev-high"><span class="sev-count">4</span><span class="sev-label">High</span></div>
+                    <div class="sev-tile sev-medium"><span class="sev-count">2</span><span class="sev-label">Medium</span></div>
+                    <div class="sev-tile sev-low"><span class="sev-count">0</span><span class="sev-label">Low</span></div>
+                </div>
+                <h3 class="report-h3">Strengths</h3>
+                <p>SMB signing was enforced on the Domain Controller, and guest access to file shares was not available, which limited unauthenticated relay and enumeration.</p>
+                <h3 class="report-h3">Weaknesses</h3>
+                <p>Weak, guessable, and reused passwords; service credentials recoverable from network traffic; over-permissioned OU delegation; and a web application with a writable web root running on a Domain Controller together allowed a full chain from network access to SYSTEM.</p>
+            </div>
+
+            <div class="service-card prose-card">
+                <h2 class="report-h2">Findings <span class="highlight">Overview</span></h2>
+                <div class="table-wrap">
+                <table class="findings-table">
+                    <thead><tr><th scope="col">ID</th><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">CVSS v3.1</th></tr></thead>
+                    <tbody>
+                        <tr><td>A-01</td><td><a href="#a-01">Full Domain Compromise via SeImpersonate Token-Impersonation Escalation to SYSTEM on the Domain Controller</a></td><td><span class="sev-badge sev-critical">Critical</span></td><td>9.9</td></tr>
+                        <tr><td>A-02</td><td><a href="#a-02">Over-Permissioned ACL (GenericAll on a Delegated OU) Enables Account Relocation and Takeover</a></td><td><span class="sev-badge sev-high">High</span></td><td>8.8</td></tr>
+                        <tr><td>A-03</td><td><a href="#a-03">Writable IIS Webroot Allows Code Execution as Application-Pool Identity</a></td><td><span class="sev-badge sev-high">High</span></td><td>8.8</td></tr>
+                        <tr><td>A-04</td><td><a href="#a-04">Weak and Reused Passwords Across Domain Accounts</a></td><td><span class="sev-badge sev-high">High</span></td><td>8.1</td></tr>
+                        <tr><td>A-05</td><td><a href="#a-05">Service Account Credentials Recoverable from Network Traffic</a></td><td><span class="sev-badge sev-high">High</span></td><td>7.1</td></tr>
+                        <tr><td>A-06</td><td><a href="#a-06">Kerberoastable Service Accounts with Crackable Passwords</a></td><td><span class="sev-badge sev-medium">Medium</span></td><td>6.5</td></tr>
+                        <tr><td>A-07</td><td><a href="#a-07">Writable SMB Share Enables NTLMv2 Coercion and Credential Theft</a></td><td><span class="sev-badge sev-medium">Medium</span></td><td>5.7</td></tr>
+                    </tbody>
+                </table>
+                </div>
+                <p class="report-note">Ratings use CVSS v3.1 base scores: Critical (9.0&ndash;10.0), High (7.0&ndash;8.9), Medium (4.0&ndash;6.9), Low (0.1&ndash;3.9).</p>
+            </div>
+
+            <div class="service-card prose-card">
+                <h2 class="report-h2">Methodology</h2>
+                <ol class="report-steps">
+                    <li><strong>Reconnaissance &amp; enumeration.</strong> Service discovery against in-scope hosts, then directory enumeration over whichever management protocols were reachable.</li>
+                    <li><strong>Attack-path analysis.</strong> Directory objects, group memberships, and access-control entries were graphed to find privilege paths from the starting account.</li>
+                    <li><strong>Exploitation.</strong> Each candidate path was validated manually and only to the extent needed to prove impact.</li>
+                    <li><strong>Impact validation.</strong> The highest privilege reached was confirmed and documented with evidence; no production data was altered beyond what proof required.</li>
+                    <li><strong>Reporting.</strong> Findings were rated with CVSS v3.1 and paired with prioritized, actionable remediation.</li>
+                </ol>
+            </div>
+
+            <div class="service-card prose-card">
+                <h2 class="report-h2">Attack <span class="highlight">Narrative</span></h2>
+                <ol class="report-steps">
+                    <li>An internal application was observed authenticating to the directory over an interceptable channel, exposing a service account credential.</li>
+                    <li>With a foothold account, directory enumeration revealed weak, guessable, and reused passwords and Kerberoastable service accounts whose tickets could be cracked offline.</li>
+                    <li>A writable file share was used to coerce NTLMv2 authentication from a user who browsed it, and the captured response was cracked offline.</li>
+                    <li>One compromised account held GenericAll over an organizational unit. Accounts were moved into that OU and taken over through the inherited rights.</li>
+                    <li>A compromised operational account had write access to the web root of an IIS site hosted on the Domain Controller. Planted server-side code ran as the application-pool identity.</li>
+                    <li>That identity held SeImpersonatePrivilege, which was abused with a token-impersonation (&ldquo;potato&rdquo;-class) technique to obtain SYSTEM on the Domain Controller.</li>
+                </ol>
+                <p class="report-note">This sample is based on a public training lab. Parts of the later escalation chain were confirmed against community-published walkthroughs of the same lab; it is presented here as a methodology and reporting example, not as original research.</p>
+            </div>
+
+            <h2 class="section-title">Detailed <span class="highlight">Findings</span></h2>
+            <article class="service-card prose-card finding" id="a-01">
+                <div class="finding-head">
+                    <h3>A-01: Full Domain Compromise via SeImpersonate Token-Impersonation Escalation to SYSTEM on the Domain Controller</h3>
+                    <span class="sev-badge sev-critical">Critical</span>
+                </div>
+                <p class="finding-cvss"><strong>CVSS v3.1:</strong> 9.9 &middot; <code>CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H</code></p>
+                <p class="finding-asset"><strong>Affected asset:</strong> [redacted]</p>
+                <h4>Description</h4>
+                <p>The application-pool identity on the Domain Controller held SeImpersonatePrivilege, which was abused with a known token-impersonation technique to obtain SYSTEM.</p>
+                <h4>Impact</h4>
+                <p>SYSTEM on a Domain Controller is equivalent to full control of the domain, including every account secret.</p>
+                <h4>Remediation</h4>
+                <p>Remove SeImpersonatePrivilege from IIS/app-pool and other service accounts that do not require it; run web workloads off Domain Controllers; apply current potato/rogue-impersonation mitigations and EDR detections for known potato binaries; treat any confirmed SYSTEM on a DC as a full domain compromise and rotate KRBTGT twice plus privileged credentials.</p>
+                <p class="report-note">Steps to reproduce, commands, and evidence are included in the full client deliverable and omitted here.</p>
+            </article>
+            <article class="service-card prose-card finding" id="a-02">
+                <div class="finding-head">
+                    <h3>A-02: Over-Permissioned ACL (GenericAll on a Delegated OU) Enables Account Relocation and Takeover</h3>
+                    <span class="sev-badge sev-high">High</span>
+                </div>
+                <p class="finding-cvss"><strong>CVSS v3.1:</strong> 8.8 &middot; <code>CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H</code></p>
+                <p class="finding-asset"><strong>Affected asset:</strong> [redacted]</p>
+                <h4>Description</h4>
+                <p>A compromised account held GenericAll over an operational organizational unit, allowing objects to be moved into it and taken over via inherited permissions.</p>
+                <h4>Impact</h4>
+                <p>Takeover of accounts with access to sensitive operational systems, including the account used in the next step.</p>
+                <h4>Remediation</h4>
+                <p>Audit and remove non-default GenericAll/GenericWrite/WriteDACL rights between ordinary accounts and OUs; apply tiered administration and least-privilege delegation; monitor for password-reset, OU moves (moddn), and ACL-change events on OUs that hold privileged or operational objects.</p>
+                <p class="report-note">Steps to reproduce, commands, and evidence are included in the full client deliverable and omitted here.</p>
+            </article>
+            <article class="service-card prose-card finding" id="a-03">
+                <div class="finding-head">
+                    <h3>A-03: Writable IIS Webroot Allows Code Execution as Application-Pool Identity</h3>
+                    <span class="sev-badge sev-high">High</span>
+                </div>
+                <p class="finding-cvss"><strong>CVSS v3.1:</strong> 8.8 &middot; <code>CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H</code></p>
+                <p class="finding-asset"><strong>Affected asset:</strong> [redacted]</p>
+                <h4>Description</h4>
+                <p>An IIS site hosted on the Domain Controller had a web root writable by operational/helpdesk accounts, allowing server-side code to be uploaded and executed.</p>
+                <h4>Impact</h4>
+                <p>Code execution on the Domain Controller as the application-pool identity.</p>
+                <h4>Remediation</h4>
+                <p>Remove write access to inetpub/wwwroot from operational and helpdesk accounts; run the site from a non-DC host under a locked-down app-pool identity; enable IIS request filtering and application-pool isolation; monitor for unexpected .aspx/.ashx drops under the webroot.</p>
+                <p class="report-note">Steps to reproduce, commands, and evidence are included in the full client deliverable and omitted here.</p>
+            </article>
+            <article class="service-card prose-card finding" id="a-04">
+                <div class="finding-head">
+                    <h3>A-04: Weak and Reused Passwords Across Domain Accounts</h3>
+                    <span class="sev-badge sev-high">High</span>
+                </div>
+                <p class="finding-cvss"><strong>CVSS v3.1:</strong> 8.1 &middot; <code>CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N</code></p>
+                <p class="finding-asset"><strong>Affected asset:</strong> [redacted]</p>
+                <h4>Description</h4>
+                <p>Multiple domain accounts used weak, predictable, or reused passwords, including predictable initial passwords that had never been changed.</p>
+                <h4>Impact</h4>
+                <p>Password guessing and reuse gave access to several additional accounts and accelerated every later step.</p>
+                <h4>Remediation</h4>
+                <p>Enforce a strong password policy (length &gt;= 15, banned-word/breached-password filtering), eliminate predictable &quot;initial&quot; passwords and require change-on-first-logon, and use long random machine-managed passwords (gMSA) for service accounts. Reset all accounts identified above.</p>
+                <p class="report-note">Steps to reproduce, commands, and evidence are included in the full client deliverable and omitted here.</p>
+            </article>
+            <article class="service-card prose-card finding" id="a-05">
+                <div class="finding-head">
+                    <h3>A-05: Service Account Credentials Recoverable from Network Traffic</h3>
+                    <span class="sev-badge sev-high">High</span>
+                </div>
+                <p class="finding-cvss"><strong>CVSS v3.1:</strong> 7.1 &middot; <code>CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:L/A:N</code></p>
+                <p class="finding-asset"><strong>Affected asset:</strong> [redacted]</p>
+                <h4>Description</h4>
+                <p>An internal application authenticated to the directory using a service account over an unprotected channel, so the credential could be recovered from network traffic.</p>
+                <h4>Impact</h4>
+                <p>Immediate authenticated foothold in the domain without any prior credentials.</p>
+                <h4>Remediation</h4>
+                <p>Never transmit service credentials over interceptable channels; enforce LDAPS/Channel Binding and signing, and use Kerberos rather than simple binds. Rotate the exposed service account password immediately, convert to a Group Managed Service Account (gMSA) where possible, and segment/monitor the application-to-DC path.</p>
+                <p class="report-note">Steps to reproduce, commands, and evidence are included in the full client deliverable and omitted here.</p>
+            </article>
+            <article class="service-card prose-card finding" id="a-06">
+                <div class="finding-head">
+                    <h3>A-06: Kerberoastable Service Accounts with Crackable Passwords</h3>
+                    <span class="sev-badge sev-medium">Medium</span>
+                </div>
+                <p class="finding-cvss"><strong>CVSS v3.1:</strong> 6.5 &middot; <code>CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N</code></p>
+                <p class="finding-asset"><strong>Affected asset:</strong> [redacted]</p>
+                <h4>Description</h4>
+                <p>Service accounts with registered SPNs used passwords weak enough that their Kerberos service tickets could be cracked offline.</p>
+                <h4>Impact</h4>
+                <p>Any domain user can request these tickets, so weak service passwords become recoverable credentials for privileged services.</p>
+                <h4>Remediation</h4>
+                <p>Move service accounts to gMSA/long random passwords, remove unnecessary SPNs, enforce AES-only Kerberos encryption, and alert on anomalous TGS-REP (0x17/RC4) requests.</p>
+                <p class="report-note">Steps to reproduce, commands, and evidence are included in the full client deliverable and omitted here.</p>
+            </article>
+            <article class="service-card prose-card finding" id="a-07">
+                <div class="finding-head">
+                    <h3>A-07: Writable SMB Share Enables NTLMv2 Coercion and Credential Theft</h3>
+                    <span class="sev-badge sev-medium">Medium</span>
+                </div>
+                <p class="finding-cvss"><strong>CVSS v3.1:</strong> 5.7 &middot; <code>CVSS:3.1/AV:A/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N</code></p>
+                <p class="finding-asset"><strong>Affected asset:</strong> [redacted]</p>
+                <h4>Description</h4>
+                <p>A file share writable by ordinary users allowed planting files that forced visiting clients to authenticate to an attacker-controlled host, exposing NTLMv2 responses.</p>
+                <h4>Impact</h4>
+                <p>Captured responses were cracked offline, compromising additional user accounts.</p>
+                <h4>Remediation</h4>
+                <p>Restrict write access to shares on least-privilege basis, disable/limit NTLM where feasible, enable SMB signing (already enforced here) and egress controls to block coerced authentication to untrusted hosts, and monitor shares for planted coercion artifacts.</p>
+                <p class="report-note">Steps to reproduce, commands, and evidence are included in the full client deliverable and omitted here.</p>
+            </article>
+            <div class="service-actions">
+                <a href="/example-reports/" class="btn btn-outline btn-sm">All Example Reports</a>
+                <a href="/contact/?service=Infosec" class="btn btn-primary btn-sm">Schedule an Audit</a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <p>&copy; 2026 White Rabbit Security</p>
+        <p>Client information shared with us is treated as confidential. Do not send passwords or sensitive data through this site.</p>
+        <p class="footer-links"><a href="/contact/">Contact</a> <a href="/privacy/">Privacy</a> <a href="/.well-known/security.txt">security.txt</a></p>
+    </footer>
+</body>
+</html>
