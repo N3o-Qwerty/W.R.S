@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' https://cdnjs.cloudflare.com; font-src 'self' https://cdnjs.cloudflare.com; img-src 'self' data:; connect-src 'self' https://formspree.io https://hacker-news.firebaseio.com; frame-src https://challenges.cloudflare.com; form-action 'self' https://formspree.io; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Sample Report: Contoso Corp | White Rabbit Security</title>
+    <meta name="description" content="Anonymized sample internal penetration test report for a fictional client (Contoso Corp).">
+    <meta name="theme-color" content="#060b13">
+    <link rel="canonical" href="https://whiterabbitsecurity.app/example-reports/contoso-corp/">
+    <link rel="icon" href="/img/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="icon" href="/img/favicon-192.png" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta property="og:site_name" content="White Rabbit Security">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:title" content="Sample Report: Contoso Corp | White Rabbit Security">
+    <meta property="og:description" content="Anonymized sample internal penetration test report for a fictional client (Contoso Corp).">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://whiterabbitsecurity.app/example-reports/contoso-corp/">
+    <meta property="og:image" content="https://whiterabbitsecurity.app/wrs.jpg">
+    <meta property="og:image:alt" content="White Rabbit Security crest">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Sample Report: Contoso Corp | White Rabbit Security">
+    <meta name="twitter:description" content="Anonymized sample internal penetration test report for a fictional client (Contoso Corp).">
+    <meta name="twitter:image" content="https://whiterabbitsecurity.app/wrs.jpg">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/reports.css">
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <nav>
+        <a href="/" class="nav-logo">
+            <img src="/img/logo-mark.png" alt="White Rabbit Security" width="40" height="40">
+        </a>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/services/" class="active">Services</a>
+            <a href="/about/">About</a>
+            <a href="/news/">News</a>
+            <a href="/contact/">Contact</a>
+            <a href="/learn/">Learn</a>
+        </div>
+    </nav>
+
+    <main id="main" tabindex="-1">
+        <header class="hero">
+            <h1>Sample Report: <span class="highlight stack">Contoso Corp</span></h1>
+            <p>Internal Network &amp; Active Directory Penetration Test</p>
+        </header>
+
+        <section class="services report-body">
+            <div class="report-disclaimer" role="note"><p><strong>Sample report &mdash; anonymized demonstration data.</strong> This report was produced against an authorized training lab, not a client engagement. The organization name is fictional, and all IP addresses, hostnames, domain names, usernames, passwords, hashes, and lab flags have been removed. Structure, methodology, finding titles, CVSS ratings, impact, and remediation are preserved to show what a WRS report contains.</p></div>
+
+            <div class="service-card prose-card">
+                <h2 class="report-h2">Engagement <span class="highlight">Overview</span></h2>
+                <dl class="report-meta">
+                    <dt>Client</dt><dd>Contoso Corp (fictional)</dd>
+                    <dt>Assessment type</dt><dd>Internal Network Penetration Test</dd>
+                    <dt>Scope</dt><dd>One Active Directory domain with a single hardened Domain Controller (identifiers withheld).</dd>
+                    <dt>Starting position</dt><dd>Assumed breach &mdash; one low-privileged domain user account</dd>
+                    <dt>Outcome</dt><dd>Full domain compromise</dd>
+                    <dt>Prepared by</dt><dd>White Rabbit Security</dd>
+                </dl>
+            </div>
+
+            <div class="service-card prose-card">
+                <h2 class="report-h2">Executive <span class="highlight">Summary</span></h2>
+                <p>White Rabbit Security performed an internal penetration test of Contoso Corp&rsquo;s Active Directory environment from an assumed-breach position. SMB and LDAP had been deliberately restricted on the Domain Controller, but Active Directory Web Services (ADWS) remained reachable. Using only that interface, the assessor chained over-permissioned directory ACLs, Shadow Credentials, and the default Machine Account Quota to take control of the Domain Controller&rsquo;s computer account and extract the directory database. <strong>The assessment demonstrated full domain compromise.</strong></p>
+                <div class="sev-summary">
+                    <div class="sev-tile sev-critical"><span class="sev-count">1</span><span class="sev-label">Critical</span></div>
+                    <div class="sev-tile sev-high"><span class="sev-count">1</span><span class="sev-label">High</span></div>
+                    <div class="sev-tile sev-medium"><span class="sev-count">1</span><span class="sev-label">Medium</span></div>
+                    <div class="sev-tile sev-low"><span class="sev-count">1</span><span class="sev-label">Low</span></div>
+                </div>
+                <h3 class="report-h3">Strengths</h3>
+                <p>SMB and LDAP had been restricted on the Domain Controller following a prior assessment, and SMB signing was enforced. This blocked common relay and lateral-movement techniques and forced less conventional attack paths.</p>
+                <h3 class="report-h3">Weaknesses</h3>
+                <p>Hardening did not extend to ADWS. Over-permissioned directory ACLs (GenericWrite over user and computer objects), combined with the default Machine Account Quota, let one low-privileged account reach full domain compromise without touching SMB or LDAP.</p>
+            </div>
+
+            <div class="service-card prose-card">
+                <h2 class="report-h2">Findings <span class="highlight">Overview</span></h2>
+                <div class="table-wrap">
+                <table class="findings-table">
+                    <thead><tr><th scope="col">ID</th><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">CVSS v3.1</th></tr></thead>
+                    <tbody>
+                        <tr><td>C-01</td><td><a href="#c-01">Full Domain Compromise via Shadow Credentials Abuse of a Writable Domain Controller Object</a></td><td><span class="sev-badge sev-critical">Critical</span></td><td>9.9</td></tr>
+                        <tr><td>C-02</td><td><a href="#c-02">Over-Permissioned Active Directory ACL (GenericWrite) Enables Account Takeover</a></td><td><span class="sev-badge sev-high">High</span></td><td>8.8</td></tr>
+                        <tr><td>C-03</td><td><a href="#c-03">Default Machine Account Quota Allows Low-Privileged Users to Create Computer Accounts</a></td><td><span class="sev-badge sev-medium">Medium</span></td><td>5.4</td></tr>
+                        <tr><td>C-04</td><td><a href="#c-04">Active Directory Web Services (ADWS) Exposed, Bypassing SMB/LDAP Restrictions</a></td><td><span class="sev-badge sev-low">Low</span></td><td>4.3</td></tr>
+                    </tbody>
+                </table>
+                </div>
+                <p class="report-note">Ratings use CVSS v3.1 base scores: Critical (9.0&ndash;10.0), High (7.0&ndash;8.9), Medium (4.0&ndash;6.9), Low (0.1&ndash;3.9).</p>
+            </div>
+
+            <div class="service-card prose-card">
+                <h2 class="report-h2">Methodology</h2>
+                <ol class="report-steps">
+                    <li><strong>Reconnaissance &amp; enumeration.</strong> Service discovery against in-scope hosts, then directory enumeration over whichever management protocols were reachable.</li>
+                    <li><strong>Attack-path analysis.</strong> Directory objects, group memberships, and access-control entries were graphed to find privilege paths from the starting account.</li>
+                    <li><strong>Exploitation.</strong> Each candidate path was validated manually and only to the extent needed to prove impact.</li>
+                    <li><strong>Impact validation.</strong> The highest privilege reached was confirmed and documented with evidence; no production data was altered beyond what proof required.</li>
+                    <li><strong>Reporting.</strong> Findings were rated with CVSS v3.1 and paired with prioritized, actionable remediation.</li>
+                </ol>
+            </div>
+
+            <div class="service-card prose-card">
+                <h2 class="report-h2">Attack <span class="highlight">Narrative</span></h2>
+                <ol class="report-steps">
+                    <li>Starting from a single low-privileged domain account, the assessor found that SMB and LDAP were filtered on the Domain Controller while ADWS (TCP 9389) was still exposed.</li>
+                    <li>Directory enumeration was performed entirely over ADWS and imported into graph analysis, which showed the starting account held GenericWrite over another standard user.</li>
+                    <li>A Shadow Credentials attack against that user produced a certificate and Kerberos credentials, giving control of the second account.</li>
+                    <li>From the second account, the default Machine Account Quota was used to create a new computer account, and a Shadow Credentials attack was performed against the Domain Controller&rsquo;s own computer object.</li>
+                    <li>With the Domain Controller&rsquo;s machine credentials, Kerberos S4U2self impersonation of a privileged account granted administrative access to the Domain Controller, and the directory database (including the KRBTGT secret) was extracted.</li>
+                </ol>
+            </div>
+
+            <h2 class="section-title">Detailed <span class="highlight">Findings</span></h2>
+            <article class="service-card prose-card finding" id="c-01">
+                <div class="finding-head">
+                    <h3>C-01: Full Domain Compromise via Shadow Credentials Abuse of a Writable Domain Controller Object</h3>
+                    <span class="sev-badge sev-critical">Critical</span>
+                </div>
+                <p class="finding-cvss"><strong>CVSS v3.1:</strong> 9.9 &middot; <code>CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H</code></p>
+                <p class="finding-asset"><strong>Affected asset:</strong> [redacted]</p>
+                <h4>Description</h4>
+                <p>By chaining control of a second user account, the assessor wrote a key credential to the Domain Controller&rsquo;s computer object over ADWS, authenticated as the Domain Controller with PKINIT, and impersonated a privileged account via S4U2self.</p>
+                <h4>Impact</h4>
+                <p>Complete control of the domain: the directory database, including every account secret and the KRBTGT key, was extracted. An attacker could persist indefinitely (for example with forged tickets).</p>
+                <h4>Remediation</h4>
+                <p>Remove non-default write permissions (GenericWrite/GenericAll/WriteProperty) over computer objects, especially Domain Controllers; only Domain/Enterprise Admins should hold them. Audit and clean msDS-KeyCredentialLink on all DC and privileged objects, and monitor changes to this attribute. Deploy and enforce PKINIT/credential-hardening (e.g., KDC certificate mapping, Protected Users). Because an NTDS dump was obtained, treat the domain as compromised: rotate the KRBTGT password twice and reset privileged credentials.</p>
+                <p class="report-note">Steps to reproduce, commands, and evidence are included in the full client deliverable and omitted here.</p>
+            </article>
+            <article class="service-card prose-card finding" id="c-02">
+                <div class="finding-head">
+                    <h3>C-02: Over-Permissioned Active Directory ACL (GenericWrite) Enables Account Takeover</h3>
+                    <span class="sev-badge sev-high">High</span>
+                </div>
+                <p class="finding-cvss"><strong>CVSS v3.1:</strong> 8.8 &middot; <code>CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H</code></p>
+                <p class="finding-asset"><strong>Affected asset:</strong> [redacted]</p>
+                <h4>Description</h4>
+                <p>The starting low-privileged account held GenericWrite over another standard user. This allowed a Shadow Credentials attack (writing msDS-KeyCredentialLink) to obtain that user&rsquo;s Kerberos credentials without knowing the password.</p>
+                <h4>Impact</h4>
+                <p>Takeover of any account the low-privileged user can write to, and a pivot point for further escalation.</p>
+                <h4>Remediation</h4>
+                <p>Review and remove unnecessary GenericWrite/GenericAll/WriteDACL rights between standard accounts. Apply least-privilege delegation, use an ACL-review process (e.g., BloodHound / &quot;Access is king&quot; reviews), and monitor msDS-KeyCredentialLink modifications on user objects.</p>
+                <p class="report-note">Steps to reproduce, commands, and evidence are included in the full client deliverable and omitted here.</p>
+            </article>
+            <article class="service-card prose-card finding" id="c-03">
+                <div class="finding-head">
+                    <h3>C-03: Default Machine Account Quota Allows Low-Privileged Users to Create Computer Accounts</h3>
+                    <span class="sev-badge sev-medium">Medium</span>
+                </div>
+                <p class="finding-cvss"><strong>CVSS v3.1:</strong> 5.4 &middot; <code>CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:L/A:N</code></p>
+                <p class="finding-asset"><strong>Affected asset:</strong> [redacted]</p>
+                <h4>Description</h4>
+                <p>ms-DS-MachineAccountQuota was left at the default of 10, letting any authenticated user create computer accounts in the domain.</p>
+                <h4>Impact</h4>
+                <p>Attacker-controlled machine accounts enable delegation abuse (such as RBCD) and Shadow Credentials chains, as demonstrated in this assessment.</p>
+                <h4>Remediation</h4>
+                <p>Set ms-DS-MachineAccountQuota to 0 and delegate machine-join rights to a dedicated group only. Audit msDS-AllowedToActOnBehalfOfOtherIdentity (RBCD) attributes, especially on Domain Controllers.</p>
+                <p class="report-note">Steps to reproduce, commands, and evidence are included in the full client deliverable and omitted here.</p>
+            </article>
+            <article class="service-card prose-card finding" id="c-04">
+                <div class="finding-head">
+                    <h3>C-04: Active Directory Web Services (ADWS) Exposed, Bypassing SMB/LDAP Restrictions</h3>
+                    <span class="sev-badge sev-low">Low</span>
+                </div>
+                <p class="finding-cvss"><strong>CVSS v3.1:</strong> 4.3 &middot; <code>CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:N/A:N</code></p>
+                <p class="finding-asset"><strong>Affected asset:</strong> [redacted]</p>
+                <h4>Description</h4>
+                <p>ADWS was reachable from the user network even though SMB and LDAP were restricted. ADWS exposes the same directory read and write capability over a SOAP interface.</p>
+                <h4>Impact</h4>
+                <p>Network-level protocol restrictions were bypassed, giving an attacker full enumeration and attribute-write capability.</p>
+                <h4>Remediation</h4>
+                <p>Treat ADWS as a privileged management interface: restrict 9389/tcp to authorized management hosts via host firewall/network segmentation, and monitor ADWS (SOAP) queries for enumeration and attribute-write patterns. Ensure protocol-restriction efforts cover LDAP, SMB and ADWS consistently.</p>
+                <p class="report-note">Steps to reproduce, commands, and evidence are included in the full client deliverable and omitted here.</p>
+            </article>
+            <div class="service-actions">
+                <a href="/example-reports/" class="btn btn-outline btn-sm">All Example Reports</a>
+                <a href="/contact/?service=Infosec" class="btn btn-primary btn-sm">Schedule an Audit</a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <p>&copy; 2026 White Rabbit Security</p>
+        <p>Client information shared with us is treated as confidential. Do not send passwords or sensitive data through this site.</p>
+        <p class="footer-links"><a href="/contact/">Contact</a> <a href="/privacy/">Privacy</a> <a href="/.well-known/security.txt">security.txt</a></p>
+    </footer>
+</body>
+</html>

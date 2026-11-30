@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' https://cdnjs.cloudflare.com; font-src 'self' https://cdnjs.cloudflare.com; img-src 'self' data:; connect-src 'self' https://formspree.io https://hacker-news.firebaseio.com; frame-src https://challenges.cloudflare.com; form-action 'self' https://formspree.io; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Sample Report: Northwind Bank | White Rabbit Security</title>
+    <meta name="description" content="Anonymized sample internal penetration test report for a fictional client (Northwind Bank).">
+    <meta name="theme-color" content="#060b13">
+    <link rel="canonical" href="https://whiterabbitsecurity.app/example-reports/northwind-bank/">
+    <link rel="icon" href="/img/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="icon" href="/img/favicon-192.png" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta property="og:site_name" content="White Rabbit Security">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:title" content="Sample Report: Northwind Bank | White Rabbit Security">
+    <meta property="og:description" content="Anonymized sample internal penetration test report for a fictional client (Northwind Bank).">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://whiterabbitsecurity.app/example-reports/northwind-bank/">
+    <meta property="og:image" content="https://whiterabbitsecurity.app/wrs.jpg">
+    <meta property="og:image:alt" content="White Rabbit Security crest">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Sample Report: Northwind Bank | White Rabbit Security">
+    <meta name="twitter:description" content="Anonymized sample internal penetration test report for a fictional client (Northwind Bank).">
+    <meta name="twitter:image" content="https://whiterabbitsecurity.app/wrs.jpg">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/reports.css">
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <nav>
+        <a href="/" class="nav-logo">
+            <img src="/img/logo-mark.png" alt="White Rabbit Security" width="40" height="40">
+        </a>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/services/" class="active">Services</a>
+            <a href="/about/">About</a>
+            <a href="/news/">News</a>
+            <a href="/contact/">Contact</a>
+            <a href="/learn/">Learn</a>
+        </div>
+    </nav>
+
+    <main id="main" tabindex="-1">
+        <header class="hero">
+            <h1>Sample Report: <span class="highlight stack">Northwind Bank</span></h1>
+            <p>Internal Network &amp; Active Directory Penetration Test</p>
+        </header>
+
+        <section class="services report-body">
+            <div class="report-disclaimer" role="note"><p><strong>Sample report &mdash; anonymized demonstration data.</strong> This report was produced against an authorized training lab, not a client engagement. The organization name is fictional, and all IP addresses, hostnames, domain names, usernames, passwords, hashes, and lab flags have been removed. Structure, methodology, finding titles, CVSS ratings, impact, and remediation are preserved to show what a WRS report contains.</p></div>
+
+            <div class="service-card prose-card">
+                <h2 class="report-h2">Engagement <span class="highlight">Overview</span></h2>
+                <dl class="report-meta">
+                    <dt>Client</dt><dd>Northwind Bank (fictional)</dd>
+                    <dt>Assessment type</dt><dd>Internal Network Penetration Test</dd>
+                    <dt>Scope</dt><dd>One banking Active Directory domain, its Domain Controller, and an internal Certificate Authority (identifiers withheld).</dd>
+                    <dt>Starting position</dt><dd>Internal network access over VPN, no credentials</dd>
+                    <dt>Outcome</dt><dd>Demonstrated path to domain compromise via AD CS (ESC4)</dd>
+                    <dt>Prepared by</dt><dd>White Rabbit Security</dd>
+                </dl>
+            </div>
+
+            <div class="service-card prose-card">
+                <h2 class="report-h2">Executive <span class="highlight">Summary</span></h2>
+                <p>White Rabbit Security performed an internal penetration test of Northwind Bank&rsquo;s Active Directory environment starting from network-level access. A credential hardcoded in a distributed client application provided the first foothold. Password spraying and a dense chain of excessive ACLs led to control of an account with write access to an Active Directory Certificate Services template (ESC4). <strong>Rewriting that template constitutes a demonstrated path to full domain compromise.</strong></p>
+                <div class="sev-summary">
+                    <div class="sev-tile sev-critical"><span class="sev-count">1</span><span class="sev-label">Critical</span></div>
+                    <div class="sev-tile sev-high"><span class="sev-count">3</span><span class="sev-label">High</span></div>
+                    <div class="sev-tile sev-medium"><span class="sev-count">2</span><span class="sev-label">Medium</span></div>
+                    <div class="sev-tile sev-low"><span class="sev-count">0</span><span class="sev-label">Low</span></div>
+                </div>
+                <h3 class="report-h3">Strengths</h3>
+                <p>SMB signing was enforced on the Domain Controller, and some service accounts had been disabled, showing awareness of account hygiene.</p>
+                <h3 class="report-h3">Weaknesses</h3>
+                <p>A hardcoded credential in a client binary, weak and reused passwords, a dense chain of excessive ACLs, and a certificate template writable by non-PKI administrators combined into a path to domain compromise.</p>
+            </div>
+
+            <div class="service-card prose-card">
+                <h2 class="report-h2">Findings <span class="highlight">Overview</span></h2>
+                <div class="table-wrap">
+                <table class="findings-table">
+                    <thead><tr><th scope="col">ID</th><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">CVSS v3.1</th></tr></thead>
+                    <tbody>
+                        <tr><td>N-01</td><td><a href="#n-01">AD CS Misconfigured Certificate Template (ESC4) — Demonstrated Path to Domain Compromise</a></td><td><span class="sev-badge sev-critical">Critical</span></td><td>9.9</td></tr>
+                        <tr><td>N-02</td><td><a href="#n-02">Excessive ACL Chain (GenericWrite / ForceChangePassword) Enables Lateral Movement</a></td><td><span class="sev-badge sev-high">High</span></td><td>8.8</td></tr>
+                        <tr><td>N-03</td><td><a href="#n-03">Weak Passwords and Successful Password Spraying</a></td><td><span class="sev-badge sev-high">High</span></td><td>8.1</td></tr>
+                        <tr><td>N-04</td><td><a href="#n-04">Hardcoded Credential Embedded in Distributed Client Binary</a></td><td><span class="sev-badge sev-high">High</span></td><td>7.5</td></tr>
+                        <tr><td>N-05</td><td><a href="#n-05">Controlled ACL Permits Re-Enabling a Disabled Service Account</a></td><td><span class="sev-badge sev-medium">Medium</span></td><td>6.5</td></tr>
+                        <tr><td>N-06</td><td><a href="#n-06">Interactive Access and Sensitive Data Reachable (Proof of Compromise)</a></td><td><span class="sev-badge sev-medium">Medium</span></td><td>6.5</td></tr>
+                    </tbody>
+                </table>
+                </div>
+                <p class="report-note">Ratings use CVSS v3.1 base scores: Critical (9.0&ndash;10.0), High (7.0&ndash;8.9), Medium (4.0&ndash;6.9), Low (0.1&ndash;3.9).</p>
+            </div>
+
+            <div class="service-card prose-card">
+                <h2 class="report-h2">Methodology</h2>
+                <ol class="report-steps">
+                    <li><strong>Reconnaissance &amp; enumeration.</strong> Service discovery against in-scope hosts, then directory enumeration over whichever management protocols were reachable.</li>
+                    <li><strong>Attack-path analysis.</strong> Directory objects, group memberships, and access-control entries were graphed to find privilege paths from the starting account.</li>
+                    <li><strong>Exploitation.</strong> Each candidate path was validated manually and only to the extent needed to prove impact.</li>
+                    <li><strong>Impact validation.</strong> The highest privilege reached was confirmed and documented with evidence; no production data was altered beyond what proof required.</li>
+                    <li><strong>Reporting.</strong> Findings were rated with CVSS v3.1 and paired with prioritized, actionable remediation.</li>
+                </ol>
+            </div>
+
+            <div class="service-card prose-card">
+                <h2 class="report-h2">Attack <span class="highlight">Narrative</span></h2>
+                <ol class="report-steps">
+                    <li>A client application distributed to staff contained an embedded credential, recovered through basic static analysis.</li>
+                    <li>Using that foothold, a password spray against domain accounts found several users with weak passwords.</li>
+                    <li>Graph analysis exposed a chain of GenericWrite and ForceChangePassword rights between ordinary accounts, which was followed to move laterally.</li>
+                    <li>One step in the chain was a disabled service account. Write access to its account-control attribute allowed it to be re-enabled and used.</li>
+                    <li>A compromised account had interactive remote access, and sensitive data on the host was reachable (proof of compromise collected and redacted).</li>
+                    <li>The final account held write permissions over a certificate template. The template was modified to allow enrollee-supplied subject names (ESC4), which enables requesting a certificate for any account, including Domain Admins.</li>
+                </ol>
+            </div>
+
+            <h2 class="section-title">Detailed <span class="highlight">Findings</span></h2>
+            <article class="service-card prose-card finding" id="n-01">
+                <div class="finding-head">
+                    <h3>N-01: AD CS Misconfigured Certificate Template (ESC4) — Demonstrated Path to Domain Compromise</h3>
+                    <span class="sev-badge sev-critical">Critical</span>
+                </div>
+                <p class="finding-cvss"><strong>CVSS v3.1:</strong> 9.9 &middot; <code>CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H</code></p>
+                <p class="finding-asset"><strong>Affected asset:</strong> [redacted]</p>
+                <h4>Description</h4>
+                <p>A non-administrative account held write permissions over an AD CS certificate template. The template was reconfigured to allow enrollee-supplied subject alternative names and client authentication, the ESC4 condition.</p>
+                <h4>Impact</h4>
+                <p>Any account, including Domain Admins, could be impersonated by requesting a certificate in its name, a demonstrated path to full domain compromise.</p>
+                <h4>Remediation</h4>
+                <p>Remove write/GenericAll permissions over certificate templates from non-PKI-admin principals; restrict template enrollment and disable enrollee-supplied SAN; enable CA auditing and the strong certificate mapping enforcement (KB5014754). Review all templates with Certipy and remediate ESC1-ESC8 findings. Revert any unauthorized template changes made during testing and treat the domain as at risk of compromise until the ESC4 write path is closed.</p>
+                <p class="report-note">Steps to reproduce, commands, and evidence are included in the full client deliverable and omitted here.</p>
+            </article>
+            <article class="service-card prose-card finding" id="n-02">
+                <div class="finding-head">
+                    <h3>N-02: Excessive ACL Chain (GenericWrite / ForceChangePassword) Enables Lateral Movement</h3>
+                    <span class="sev-badge sev-high">High</span>
+                </div>
+                <p class="finding-cvss"><strong>CVSS v3.1:</strong> 8.8 &middot; <code>CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H</code></p>
+                <p class="finding-asset"><strong>Affected asset:</strong> [redacted]</p>
+                <h4>Description</h4>
+                <p>Ordinary accounts held GenericWrite and ForceChangePassword rights over other accounts, forming a multi-hop chain.</p>
+                <h4>Impact</h4>
+                <p>Lateral movement across accounts without exploiting any software vulnerability.</p>
+                <h4>Remediation</h4>
+                <p>Audit and remove non-default ForceChangePassword/GenericWrite/GenericAll rights between ordinary accounts; implement tiered administration; monitor for password-reset events and anomalous SPN additions.</p>
+                <p class="report-note">Steps to reproduce, commands, and evidence are included in the full client deliverable and omitted here.</p>
+            </article>
+            <article class="service-card prose-card finding" id="n-03">
+                <div class="finding-head">
+                    <h3>N-03: Weak Passwords and Successful Password Spraying</h3>
+                    <span class="sev-badge sev-high">High</span>
+                </div>
+                <p class="finding-cvss"><strong>CVSS v3.1:</strong> 8.1 &middot; <code>CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N</code></p>
+                <p class="finding-asset"><strong>Affected asset:</strong> [redacted]</p>
+                <h4>Description</h4>
+                <p>A password spray using a short list of common passwords succeeded against multiple domain accounts.</p>
+                <h4>Impact</h4>
+                <p>Several additional footholds, used to extend the attack chain.</p>
+                <h4>Remediation</h4>
+                <p>Enforce a strong password policy with breached-password filtering and lockout thresholds, eliminate predictable reset passwords, and move service accounts to gMSA. Reset all affected accounts.</p>
+                <p class="report-note">Steps to reproduce, commands, and evidence are included in the full client deliverable and omitted here.</p>
+            </article>
+            <article class="service-card prose-card finding" id="n-04">
+                <div class="finding-head">
+                    <h3>N-04: Hardcoded Credential Embedded in Distributed Client Binary</h3>
+                    <span class="sev-badge sev-high">High</span>
+                </div>
+                <p class="finding-cvss"><strong>CVSS v3.1:</strong> 7.5 &middot; <code>CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N</code></p>
+                <p class="finding-asset"><strong>Affected asset:</strong> [redacted]</p>
+                <h4>Description</h4>
+                <p>A credential was embedded in a client binary distributed to staff and could be recovered with basic static analysis.</p>
+                <h4>Impact</h4>
+                <p>Anyone with a copy of the application obtains valid domain credentials.</p>
+                <h4>Remediation</h4>
+                <p>Never embed credentials or secrets in shipped binaries. Remove the hardcoded value, rotate it, and load secrets at runtime from a protected secret store. Add secret-scanning to the build pipeline.</p>
+                <p class="report-note">Steps to reproduce, commands, and evidence are included in the full client deliverable and omitted here.</p>
+            </article>
+            <article class="service-card prose-card finding" id="n-05">
+                <div class="finding-head">
+                    <h3>N-05: Controlled ACL Permits Re-Enabling a Disabled Service Account</h3>
+                    <span class="sev-badge sev-medium">Medium</span>
+                </div>
+                <p class="finding-cvss"><strong>CVSS v3.1:</strong> 6.5 &middot; <code>CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N</code></p>
+                <p class="finding-asset"><strong>Affected asset:</strong> [redacted]</p>
+                <h4>Description</h4>
+                <p>A compromised account could modify the userAccountControl attribute of a disabled service account, allowing it to be re-enabled.</p>
+                <h4>Impact</h4>
+                <p>Dormant accounts with standing privileges were brought back into use by the attacker.</p>
+                <h4>Remediation</h4>
+                <p>Restrict write access to userAccountControl on service accounts, alert on ACCOUNTDISABLE changes and re-enablement of dormant accounts, and remove unused service accounts entirely rather than leaving them disabled with standing privileges.</p>
+                <p class="report-note">Steps to reproduce, commands, and evidence are included in the full client deliverable and omitted here.</p>
+            </article>
+            <article class="service-card prose-card finding" id="n-06">
+                <div class="finding-head">
+                    <h3>N-06: Interactive Access and Sensitive Data Reachable (Proof of Compromise)</h3>
+                    <span class="sev-badge sev-medium">Medium</span>
+                </div>
+                <p class="finding-cvss"><strong>CVSS v3.1:</strong> 6.5 &middot; <code>CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N</code></p>
+                <p class="finding-asset"><strong>Affected asset:</strong> [redacted]</p>
+                <h4>Description</h4>
+                <p>A compromised account had interactive remote-management access to a server where sensitive files were readable.</p>
+                <h4>Impact</h4>
+                <p>Confirmed access to protected data on the host (evidence redacted for publication).</p>
+                <h4>Remediation</h4>
+                <p>Limit WinRM/RDP logon rights to required administrators, monitor Remote Desktop Users group membership changes, and ensure sensitive files are not accessible to standard interactive users.</p>
+                <p class="report-note">Steps to reproduce, commands, and evidence are included in the full client deliverable and omitted here.</p>
+            </article>
+            <div class="service-actions">
+                <a href="/example-reports/" class="btn btn-outline btn-sm">All Example Reports</a>
+                <a href="/contact/?service=Infosec" class="btn btn-primary btn-sm">Schedule an Audit</a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <p>&copy; 2026 White Rabbit Security</p>
+        <p>Client information shared with us is treated as confidential. Do not send passwords or sensitive data through this site.</p>
+        <p class="footer-links"><a href="/contact/">Contact</a> <a href="/privacy/">Privacy</a> <a href="/.well-known/security.txt">security.txt</a></p>
+    </footer>
+</body>
+</html>
