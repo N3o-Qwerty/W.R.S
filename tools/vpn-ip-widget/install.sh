@@ -6,6 +6,26 @@ set -e
 
 xq() { xfconf-query -c xfce4-panel "$@"; }
 
+# True when a clipboard tool for this session is installed.
+# xclip and xsel need X11. wl-copy needs Wayland. With neither display
+# variable set, any of the three counts.
+clipboard_ready() {
+    local x11=0 wayland=0
+    [ -n "${DISPLAY:-}" ] && x11=1
+    [ -n "${WAYLAND_DISPLAY:-}" ] && wayland=1
+    if [ "$x11" -eq 0 ] && [ "$wayland" -eq 0 ]; then
+        x11=1
+        wayland=1
+    fi
+    if [ "$x11" -eq 1 ] && { command -v xclip >/dev/null 2>&1 || command -v xsel >/dev/null 2>&1; }; then
+        return 0
+    fi
+    if [ "$wayland" -eq 1 ] && command -v wl-copy >/dev/null 2>&1; then
+        return 0
+    fi
+    return 1
+}
+
 # Integer values of an xfconf array, in stored order. xfconf-query prints
 # "Value is an array with N items:" before the entries; only the entries
 # themselves are bare integers.
@@ -127,10 +147,8 @@ main() {
         echo "Installing xfce4-genmon-plugin (needs sudo)..."
         sudo apt-get install -y xfce4-genmon-plugin
     fi
-    if ! command -v xclip >/dev/null 2>&1 \
-        && ! command -v xsel >/dev/null 2>&1 \
-        && ! command -v wl-copy >/dev/null 2>&1; then
-        echo "Tip: install xclip to copy the tunnel address by clicking (xsel or wl-copy also work). The address is still shown without them."
+    if ! clipboard_ready; then
+        echo "Tip: install xclip to copy the tunnel address by clicking (xsel also works on X11; wl-copy works on Wayland). The address is still shown without them."
     fi
 
     mkdir -p "$DEST"

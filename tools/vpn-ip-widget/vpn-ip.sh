@@ -93,18 +93,25 @@ addr_of() {
     ipv6_global_of "$1"
 }
 
-# Shell command that copies $1, or nothing when no clipboard tool is installed.
-# xclip is preferred; xsel, then wl-copy, are fallbacks.
+# Shell command that copies $1, or nothing when no usable clipboard tool is installed.
+# xclip, then xsel, on X11 (DISPLAY). wl-copy only when Wayland is available.
+# With neither display variable set, any installed tool is used.
 clipboard_shell() {
-    local ip=$1 bin
+    local ip=$1 bin x11=0 wayland=0
     case "$ip" in
         ''|*[!0-9A-Fa-f:.]*) return 0 ;;
     esac
-    if bin=$(command -v xclip 2>/dev/null); then
+    [ -n "${DISPLAY:-}" ] && x11=1
+    [ -n "${WAYLAND_DISPLAY:-}" ] && wayland=1
+    if [ "$x11" -eq 0 ] && [ "$wayland" -eq 0 ]; then
+        x11=1
+        wayland=1
+    fi
+    if [ "$x11" -eq 1 ] && bin=$(command -v xclip 2>/dev/null); then
         printf "printf %%s %s | %s -selection clipboard" "$ip" "$bin"
-    elif bin=$(command -v xsel 2>/dev/null); then
+    elif [ "$x11" -eq 1 ] && bin=$(command -v xsel 2>/dev/null); then
         printf "printf %%s %s | %s --clipboard --input" "$ip" "$bin"
-    elif bin=$(command -v wl-copy 2>/dev/null); then
+    elif [ "$wayland" -eq 1 ] && bin=$(command -v wl-copy 2>/dev/null); then
         printf "printf %%s %s | %s" "$ip" "$bin"
     fi
 }
@@ -115,8 +122,11 @@ iface_list=()
 if [ -z "$IFACES" ]; then
     mapfile -t iface_list < <(default_ifaces)
 else
-    # IFACES is a priority list of interface names.
-    read -r -a iface_list <<< "$IFACES"
+    # IFACES is a priority list. Newlines count as separators, as they did
+    # when the list was split on IFS.
+    iface_words=${IFACES//$'\r'/}
+    iface_words=${iface_words//$'\n'/ }
+    read -r -a iface_list <<< "$iface_words"
 fi
 for i in "${iface_list[@]}"; do
     [ -n "$i" ] || continue

@@ -18,9 +18,10 @@ second clock further left does not take the slot. If several panels have a
 clock, the lowest-numbered panel is used. With no clock on any panel, the item
 is added at the end of the lowest-numbered panel.
 
-Clicking copies the tunnel address when `xclip`, `xsel`, or `wl-copy` is
-installed (`xclip` is used first). Without one of those, the address is still
-shown and the tooltip does not say "click to copy".
+Clicking copies the tunnel address when a clipboard tool for this session is
+installed: `xclip` or `xsel` on X11 (`xclip` first), `wl-copy` on Wayland.
+A tool for the other display server is ignored, so the tooltip does not offer
+a click that would do nothing. Without a usable tool, the address is still shown.
 
 If the installer cannot place it, add a "Generic Monitor" to the panel by hand,
 set its command to `~/.local/share/vpn-ip-widget/vpn-ip.sh`, untick the label
