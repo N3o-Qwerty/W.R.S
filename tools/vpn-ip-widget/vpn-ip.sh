@@ -172,6 +172,11 @@ if [ -n "$vpn_ip" ]; then
         echo "<tool>VPN tunnel address on $vpn_if: $vpn_ip</tool>"
     fi
 else
-    echo "<txt> $NO_VPN_TEXT </txt>"
+    # genmon feeds <txt> to Pango markup. An unescaped & makes the line invalid,
+    # genmon keeps the previous label, and a disconnected tunnel address sticks.
+    no_vpn_markup=${NO_VPN_TEXT//&/&amp;}
+    no_vpn_markup=${no_vpn_markup//</&lt;}
+    no_vpn_markup=${no_vpn_markup//>/&gt;}
+    echo "<txt> $no_vpn_markup </txt>"
     echo "<tool>No VPN interface is up</tool>"
 fi
