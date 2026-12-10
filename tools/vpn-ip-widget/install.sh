@@ -181,6 +181,29 @@ remove_plugin_config() {
     rm -f "$HOME/.config/xfce4/panel/genmon-$id.rc"
 }
 
+# genmon-N.rc can outlive the xfconf plugin entry. Drop a file whose
+# Command= is this widget when that id is not on any panel. on_panel must
+# still describe the panel as it was found, before the keeper is lifted out.
+remove_orphan_genmon_rcs() {
+    local cmd=$1 rc base id rc_cmd
+    local dir="$HOME/.config/xfce4/panel"
+    [ -d "$dir" ] || return 0
+    for rc in "$dir"/genmon-*.rc; do
+        [ -f "$rc" ] || continue
+        base=$(basename "$rc")
+        id=${base#genmon-}
+        id=${id%.rc}
+        case "$id" in
+            ''|*[!0-9]*) continue ;;
+        esac
+        [ -n "${on_panel[$id]:-}" ] && continue
+        rc_cmd=$(grep -m1 '^Command=' "$rc" 2>/dev/null | sed 's/^Command=//' | tr -d '\r' || true)
+        if [ "$rc_cmd" = "$cmd" ]; then
+            rm -f "$rc"
+        fi
+    done
+}
+
 write_panel_ids() {
     local panel=$1 id
     shift
@@ -258,6 +281,8 @@ main() {
             remove_plugin_config "$id"
         fi
     done
+    # Rc files whose xfconf entry is already gone.
+    remove_orphan_genmon_rcs "$DEST/vpn-ip.sh"
 
     # One widget on the panel. Drop any extra copies, then lift the keeper
     # out so it can be inserted once, in the right place.

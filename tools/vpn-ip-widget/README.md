@@ -20,7 +20,8 @@ is added at the end of the lowest-numbered panel.
 
 Running it again refreshes the files and moves an existing widget to that
 spot. It does not add a second copy. A widget plugin left in the panel config
-after it was removed from the panel is deleted.
+after it was removed from the panel is deleted, including a leftover
+`genmon-N.rc` whose xfconf entry is already gone.
 
 Clicking copies the tunnel address when a clipboard tool for this session is
 installed: `xclip` or `xsel` on X11 (`xclip` first), `wl-copy` on Wayland.
