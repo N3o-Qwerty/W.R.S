@@ -137,9 +137,91 @@ plugin_ids_with_widget() {
     fi
 }
 
+# Plugin ids whose command property is exactly $1.
+widget_plugin_ids() {
+    local p cmd=$1 id
+    while IFS= read -r p; do
+        [ -n "$p" ] || continue
+        if [ "$(xq -p "$p")" = "$cmd" ]; then
+            id=${p#/plugins/plugin-}
+            id=${id%/command}
+            printf '%s\n' "$id"
+        fi
+    done < <(xq -l | grep -E '^/plugins/plugin-[0-9]+/command$' || true)
+}
+
+# genmon 4.1.1 reads ~/.config/xfce4/panel/genmon-N.rc (not the xfconf
+# font key). Font=(default) is handed to Pango, which yields a family of
+# "(default)" and a size of 0. SetMonitorFont then installs
+#   label { font-family: (default); font-size: 0pt; ... }
+# GTK reports "Expected a string" at the parenthesis and still applies
+# font-size 0pt, so the <txt> label disappears while the icon stays.
+# Omitting Font leaves the desktop font genmon captured at startup.
+write_genmon_rc() {
+    local id=$1 cmd=$2
+    mkdir -p "$HOME/.config/xfce4/panel"
+    printf 'Command=%s\nUseLabel=0\nText=\nUpdatePeriod=5000\n' "$cmd" \
+        > "$HOME/.config/xfce4/panel/genmon-$id.rc"
+}
+
+create_genmon_plugin() {
+    local id=$1 cmd=$2
+    xq -n -p "/plugins/plugin-$id" -t string -s genmon
+    xq -n -p "/plugins/plugin-$id/command" -t string -s "$cmd"
+    xq -n -p "/plugins/plugin-$id/use-label" -t bool -s false
+    xq -n -p "/plugins/plugin-$id/text" -t string -s ""
+    xq -n -p "/plugins/plugin-$id/update-period" -t int -s 5000
+    xq -n -p "/plugins/plugin-$id/enable-single-row" -t bool -s true
+    write_genmon_rc "$id" "$cmd"
+}
+
+remove_plugin_config() {
+    local id=$1
+    xq -r -R -p "/plugins/plugin-$id" || true
+    rm -f "$HOME/.config/xfce4/panel/genmon-$id.rc"
+}
+
+write_panel_ids() {
+    local panel=$1 id
+    shift
+    local -a args=()
+    if [ "$#" -eq 0 ]; then
+        xq -r -p "/panels/$panel/plugin-ids" || true
+        return 0
+    fi
+    for id in "$@"; do
+        args+=(-t int -s "$id")
+    done
+    xq -p "/panels/$panel/plugin-ids" --force-array "${args[@]}"
+}
+
+# Remove one plugin id from every panel's plugin-ids list.
+strip_plugin_from_panels() {
+    local drop=$1 prop panel id changed
+    local -a ids=() filtered=()
+    while IFS= read -r prop; do
+        [ -n "$prop" ] || continue
+        panel=${prop#/panels/}
+        panel=${panel%/plugin-ids}
+        ids=()
+        filtered=()
+        changed=0
+        while IFS= read -r id; do
+            [ -n "$id" ] || continue
+            if [ "$id" = "$drop" ]; then
+                changed=1
+                continue
+            fi
+            filtered+=("$id")
+        done < <(plugin_ids_of "$prop")
+        if [ "$changed" -eq 1 ]; then
+            write_panel_ids "$panel" "${filtered[@]}"
+        fi
+    done < <(panel_plugin_id_props)
+}
+
 main() {
-    local SRC DEST p last new panel clock id slot_out
-    local -a slot=() ids=() ordered=() args=()
+    local SRC DEST last panel clock id slot_out prop verb
     SRC="$(cd "$(dirname "$0")" && pwd)"
     DEST="$HOME/.local/share/vpn-ip-widget"
 
@@ -155,14 +237,41 @@ main() {
     cp -r "$SRC/vpn-ip.sh" "$SRC/icons" "$DEST/"
     chmod +x "$DEST/vpn-ip.sh"
 
-    # Already on a panel? Then the files were just refreshed.
-    while IFS= read -r p; do
-        [ -n "$p" ] || continue
-        if [ "$(xq -p "$p")" = "$DEST/vpn-ip.sh" ]; then
-            echo "Widget already on the panel; files updated."
-            exit 0
+    local -a widget_ids=() placed_ids=() ids=() ordered=() slot=()
+    local -A on_panel=()
+    local keep="" created=0
+
+    mapfile -t widget_ids < <(widget_plugin_ids "$DEST/vpn-ip.sh")
+    while IFS= read -r prop; do
+        [ -n "$prop" ] || continue
+        while IFS= read -r id; do
+            [ -n "$id" ] || continue
+            on_panel[$id]=1
+        done < <(plugin_ids_of "$prop")
+    done < <(panel_plugin_id_props)
+
+    for id in "${widget_ids[@]}"; do
+        if [ -n "${on_panel[$id]:-}" ]; then
+            placed_ids+=("$id")
+        else
+            # Config left behind after the plugin was removed from the panel.
+            remove_plugin_config "$id"
         fi
-    done < <(xq -l | grep -E '^/plugins/plugin-[0-9]+/command$' || true)
+    done
+
+    # One widget on the panel. Drop any extra copies, then lift the keeper
+    # out so it can be inserted once, in the right place.
+    if [ "${#placed_ids[@]}" -gt 0 ]; then
+        keep=$(printf '%s\n' "${placed_ids[@]}" | sort -n | head -1)
+        for id in "${placed_ids[@]}"; do
+            if [ "$id" != "$keep" ]; then
+                strip_plugin_from_panels "$id"
+                remove_plugin_config "$id"
+            fi
+        done
+        strip_plugin_from_panels "$keep"
+        write_genmon_rc "$keep" "$DEST/vpn-ip.sh"
+    fi
 
     slot_out=$(choose_panel_slot) || {
         echo "No XFCE panel found. Add a 'Generic Monitor' manually with command: $DEST/vpn-ip.sh"
@@ -180,36 +289,29 @@ main() {
         exit 1
     }
 
-    # New plugin id = highest existing + 1
-    last=$(xq -l | grep -oE '^/plugins/plugin-[0-9]+' | grep -oE '[0-9]+$' | sort -n | tail -1 || true)
-    last=${last:-0}
-    new=$((last + 1))
+    if [ -z "$keep" ]; then
+        last=$(xq -l | grep -oE '^/plugins/plugin-[0-9]+' | grep -oE '[0-9]+$' | sort -n | tail -1 || true)
+        last=${last:-0}
+        keep=$((last + 1))
+        create_genmon_plugin "$keep" "$DEST/vpn-ip.sh"
+        created=1
+    fi
 
-    xq -n -p "/plugins/plugin-$new" -t string -s genmon
-    xq -n -p "/plugins/plugin-$new/command" -t string -s "$DEST/vpn-ip.sh"
-    xq -n -p "/plugins/plugin-$new/use-label" -t bool -s false
-    xq -n -p "/plugins/plugin-$new/text" -t string -s ""
-    xq -n -p "/plugins/plugin-$new/update-period" -t int -s 5000
-    xq -n -p "/plugins/plugin-$new/enable-single-row" -t bool -s true
-    # Older genmon versions read an rc file instead of xfconf
-    mkdir -p "$HOME/.config/xfce4/panel"
-    printf 'Command=%s\nUseLabel=0\nText=\nUpdatePeriod=5000\nFont=(default)\n' "$DEST/vpn-ip.sh" \
-        > "$HOME/.config/xfce4/panel/genmon-$new.rc"
-
-    mapfile -t ordered < <(plugin_ids_with_widget "$new" "$clock" "${ids[@]}")
-    args=()
-    for id in "${ordered[@]}"; do
-        args+=(-t int -s "$id")
-    done
-    xq -p "/panels/$panel/plugin-ids" --force-array "${args[@]}"
+    mapfile -t ordered < <(plugin_ids_with_widget "$keep" "$clock" "${ids[@]}")
+    write_panel_ids "$panel" "${ordered[@]}"
 
     [ -f "$HOME/.config/vpn-ip-widget.conf" ] || echo "PANEL=$panel" > "$HOME/.config/vpn-ip-widget.conf"
 
     xfce4-panel -r >/dev/null 2>&1 &
-    if [ "$clock" = "-" ]; then
-        echo "Done: VPN IP widget added to $panel (no clock found; placed at the end)."
+    if [ "$created" -eq 1 ]; then
+        verb=added
     else
-        echo "Done: VPN IP widget added to $panel just before the rightmost clock."
+        verb=updated
+    fi
+    if [ "$clock" = "-" ]; then
+        echo "Done: VPN IP widget $verb on $panel (no clock found; placed at the end)."
+    else
+        echo "Done: VPN IP widget $verb on $panel just before the rightmost clock."
     fi
 }
 

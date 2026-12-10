@@ -18,6 +18,10 @@ second clock further left does not take the slot. If several panels have a
 clock, the lowest-numbered panel is used. With no clock on any panel, the item
 is added at the end of the lowest-numbered panel.
 
+Running it again refreshes the files and moves an existing widget to that
+spot. It does not add a second copy. A widget plugin left in the panel config
+after it was removed from the panel is deleted.
+
 Clicking copies the tunnel address when a clipboard tool for this session is
 installed: `xclip` or `xsel` on X11 (`xclip` first), `wl-copy` on Wayland.
 A tool for the other display server is ignored, so the tooltip does not offer
