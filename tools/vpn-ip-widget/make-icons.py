@@ -2,6 +2,13 @@
 """Regenerate the panel icons (rabbit-head silhouette, white + black) from the full W.R.S logo PNG."""
 import sys
 from pathlib import Path
+
+if len(sys.argv) != 2:
+    sys.exit(
+        f"usage: {sys.argv[0]} /path/to/logo.png\n"
+        "Rebuild icons/ from the full 2308x3374 W.R.S logo PNG (needs Pillow)."
+    )
+
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 SIZES = (16, 20, 24, 28, 32, 40, 48, 64)
