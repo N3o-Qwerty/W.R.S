@@ -35,3 +35,7 @@
 .report-card-meta { font-size: 0.85rem !important; }
 .service-actions .btn + .btn { margin-left: 10px; }
 .findings-table td:first-child, .findings-table td:last-child { white-space: nowrap; }
+
+/* Restored sample reports: slightly smaller code text so most command lines fit; longer lines scroll sideways */
+.report-body .code-block code { font-size: 0.78rem; }
+.report-body .finding ul.report-steps { margin-top: 4px; }
