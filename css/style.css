@@ -37,7 +37,7 @@ nav {
 .nav-links a:hover, .nav-links a.active { color: var(--accent-cyan); text-shadow: 0 0 8px var(--accent-glow); }
 
 .hero { text-align: center; padding: 60px 20px 20px; max-width: 1000px; margin: 0 auto; }
-.hero.hero-home { padding: 80px 20px 0; }
+.hero.hero-home { padding: 36px 20px 28px; max-width: 1180px; }
 .hero h1 { font-size: 3rem; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 15px; }
 .highlight { color: var(--accent-cyan); }
 .hero h1 .highlight { color: var(--accent-cyan); text-shadow: 0 0 15px var(--accent-glow); display: inline-block; }
@@ -46,13 +46,15 @@ nav {
 .hero p.callout-critical { color: var(--danger); font-weight: bold; }
 
 .hero-buttons { display: flex; justify-content: center; gap: 20px; margin-bottom: 30px; flex-wrap: wrap; }
-.hero-image-container { margin: 0 auto; max-width: 550px; }
-.hero-image-container img {
+.hero-home .hero-buttons { margin-bottom: 0; }
+.hero-logo { margin: 0 auto 36px; }
+.hero-logo img {
+    display: block;
     width: 100%;
     height: auto;
-    border-radius: 20px;
-    -webkit-mask-image: linear-gradient(to bottom, black 80%, transparent 100%);
-    mask-image: linear-gradient(to bottom, black 80%, transparent 100%);
+    border-radius: 16px;
+    border: 1px solid rgba(0, 229, 255, 0.22);
+    box-shadow: 0 0 40px rgba(0, 229, 255, 0.12);
 }
 
 .btn { padding: 12px 30px; border-radius: 30px; text-decoration: none; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; font-size: 0.9rem; transition: all 0.3s ease; display: inline-block; cursor: pointer; border: none; }
@@ -119,6 +121,20 @@ a:focus-visible, button:focus-visible, .form-control:focus-visible {
     .nav-links a { font-size: 0.7rem; letter-spacing: 0.5px; }
     .hero h1 { font-size: 2rem; } 
     .hero-buttons { flex-direction: column; align-items: center; padding: 0 20px; } 
+}
+
+@media (max-width: 720px) {
+    .hero.hero-home { padding: 16px 0 24px; max-width: none; }
+    .hero-logo { margin: 0 0 28px; }
+    .hero-logo img {
+        border-radius: 0;
+        border-left: 0;
+        border-right: 0;
+        box-shadow: none;
+    }
+    .hero-home h1,
+    .hero-home p { padding-left: 20px; padding-right: 20px; }
+    .hero-home h1 { font-size: 1.7rem; letter-spacing: 1px; }
 }
 
 @media (max-width: 520px) {
