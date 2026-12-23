@@ -12,6 +12,8 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
+html { scroll-padding-top: 92px; }
+
 body {
     font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     background-color: var(--bg-color);
@@ -169,6 +171,8 @@ a:focus-visible, button:focus-visible, .form-control:focus-visible {
 }
 
 @media (max-width: 720px) {
+    html { scroll-padding-top: 148px; }
+    #book, #packages, #partners { scroll-margin-top: 148px; }
     .hero.hero-home { padding: 18px 0 20px; max-width: none; }
     .hero-logo { margin: 0 auto 20px; max-width: 280px; padding: 0 20px; }
     .hero-home h1,
@@ -389,8 +393,7 @@ main:focus { outline: none; }
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 12px;
 }
-.proof-strip li,
-.proof-strip a {
+.proof-strip li {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -401,16 +404,21 @@ main:focus { outline: none; }
     border: 1px solid var(--border-color);
     border-radius: 10px;
     color: var(--text-main);
-    text-decoration: none;
     font-size: 0.82rem;
     font-weight: 700;
     letter-spacing: 0.2px;
     line-height: 1.35;
 }
+.proof-strip a {
+    color: inherit;
+    text-decoration: none;
+}
+.proof-strip li:has(a):hover,
 .proof-strip a:hover {
     border-color: var(--accent-cyan);
     color: var(--accent-cyan);
 }
+#book, #packages, #partners { scroll-margin-top: 92px; }
 .section-block { padding-top: 12px; }
 .package-grid {
     display: grid;
