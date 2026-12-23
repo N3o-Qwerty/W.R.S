@@ -1,6 +1,6 @@
 (function () {
     var form = document.getElementById('intake-form');
-    var select = document.getElementById('intake-service');
+    var select = document.getElementById('intake-need') || document.getElementById('intake-service');
     var subject = document.getElementById('intake-subject');
     var next = document.getElementById('intake-next');
     var status = document.getElementById('form-status');
@@ -67,19 +67,29 @@
         if (!subject || !select) return;
         var chosen = select.options[select.selectedIndex];
         if (select.value && chosen) {
-            subject.value = 'White Rabbit Security inquiry: ' + chosen.text;
+            subject.value = 'White Rabbit Security scoping request: ' + chosen.text;
         } else {
-            subject.value = 'White Rabbit Security inquiry';
+            subject.value = 'White Rabbit Security scoping request';
         }
     }
 
+    function mapRequestedNeed(requested) {
+        var wanted = requested.toLowerCase();
+        if (wanted === 'infosec' || wanted === 'ad' || wanted === 'audit') return 'Internal AD Audit';
+        if (wanted === 'insurance' || wanted === 'cyber-insurance') return 'Cyber-Insurance Renewal';
+        if (wanted === 'msp' || wanted === 'partner') return 'MSP Partner / White-Label';
+        if (wanted === 'data' || wanted === 'hardware' || wanted === 'general' || wanted === 'other') return 'Other';
+        return requested;
+    }
+
     if (select) {
-        var requested = new URLSearchParams(window.location.search).get('service');
+        var requested = new URLSearchParams(window.location.search).get('service')
+            || new URLSearchParams(window.location.search).get('need');
         if (requested) {
-            var wanted = requested.toLowerCase();
+            var mapped = mapRequestedNeed(requested);
             for (var i = 0; i < select.options.length; i++) {
                 var option = select.options[i];
-                if (option.value && (option.value === requested || option.value.toLowerCase() === wanted)) {
+                if (option.value && (option.value === requested || option.value === mapped || option.value.toLowerCase() === requested.toLowerCase())) {
                     select.value = option.value;
                     break;
                 }
