@@ -25,7 +25,7 @@
     <meta name="twitter:description" content="Proof of work from White Rabbit Security: anonymized sample penetration test reports, technical write-ups, and a published practice room.">
     <meta name="twitter:image" content="https://whiterabbitsecurity.app/wrs.jpg">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer">
-    <link rel="stylesheet" href="/css/style.css?v=20261220-round">
+    <link rel="stylesheet" href="/css/style.css?v=20261223-b2b">
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -38,8 +38,7 @@
             <a href="/services/">Services</a>
             <a href="/reports/" class="active" aria-current="page">Reports</a>
             <a href="/about/">About</a>
-            <a href="/contact/">Contact</a>
-            <a href="/learn/">Learn</a>
+            <a href="/#book" class="nav-cta">Book a 15-Min Call</a>
         </div>
     </nav>
 
@@ -57,7 +56,7 @@
                 </a>
                 <a href="/learn/writeups/" class="service-card">
                     <div class="service-icon"><i class="fa-solid fa-pen-nib" aria-hidden="true"></i></div>
-                    <h3>Write-<span class="highlight">ups</span></h3>
+                    <h3>Write-ups</h3>
                     <p>Technical walkthroughs of public practice rooms and labs, written to show the method step by step rather than just hand over the answers.</p>
                 </a>
                 <a href="/learn/bender/" class="service-card">
@@ -79,18 +78,27 @@
                 </div>
             </div>
         </section>
+        <section class="services" aria-labelledby="reports-book">
+            <div class="uplink cta-band">
+                <div class="uplink-icon"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i></div>
+                <h2 id="reports-book">Book a 15-Min <span class="highlight">Scoping Call</span></h2>
+                <p>If the sample reports and CVE write-up match the standard you want, book a short call. We confirm site count, timing, and whether the baseline or full audit fits.</p>
+                <a href="/#book" class="btn btn-primary">Book a 15-Min Scoping Call</a>
+            </div>
+        </section>
         <section class="services" aria-labelledby="reports-note">
             <h2 id="reports-note" class="section-title">A Note on <span class="highlight">Confidentiality</span></h2>
             <div class="service-card prose-card">
                 <p>The example reports are built from authorized training labs, not client engagements, and are fully anonymized. White Rabbit Security does not publish client findings &mdash; your engagement stays yours. The sample is there so you know exactly what a deliverable looks like before you hire us.</p>
-                <div class="service-actions"><a href="/contact/?service=Infosec" class="btn btn-primary">Request an Audit</a></div>
             </div>
         </section>
     </main>
     <footer class="site-footer">
-        <p>&copy; 2026 White Rabbit Security</p>
+        <p>&copy; 2026 White Rabbit Security &middot; Griffin / South Atlanta, Georgia</p>
         <p>Client information shared with us is treated as confidential. Do not send passwords or sensitive data through this site.</p>
-        <p class="footer-links"><a href="/contact/">Contact</a> <a href="/privacy/">Privacy</a> <a href="/.well-known/security.txt">security.txt</a></p>
+        <p class="footer-links"><a href="/#book">Book a 15-Min Call</a> <a href="/reports/">Reports</a> <a href="/about/">About</a> <a href="/contact/">Contact</a> <a href="/privacy/">Privacy</a> <a href="/.well-known/security.txt">security.txt</a></p>
+        <p class="footer-secondary"><a href="/services/data-recovery/">Data Recovery</a> <a href="/services/hardware-repair/">Hardware Repair</a> <a href="/learn/">Learn Security</a></p>
     </footer>
+    <script src="/js/booking.js"></script>
 </body>
 </html>
